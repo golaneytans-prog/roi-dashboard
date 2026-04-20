@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ניתוח כדאיות השקעה — איתנס מאפים</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#ffffff;--bg2:#f5f5f4;--bg3:#fafaf9;--txt:#1c1917;--txt2:#57534e;--txt3:#a8a29e;--brd:#e7e5e4;--green:#059669;--blue:#2563eb;--amber:#d97706;--red:#dc2626;--radius:10px}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1917;--bg2:#292524;--bg3:#1c1917;--txt:#f5f5f4;--txt2:#a8a29e;--txt3:#78716c;--brd:#44403c}}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg3);color:var(--txt);line-height:1.5;padding:12px;max-width:780px;margin:0 auto}
+h1{font-size:18px;font-weight:600;margin-bottom:4px}
+.sub{font-size:12px;color:var(--txt2);margin-bottom:16px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:6px 14px;border-radius:var(--radius);border:1px solid var(--brd);background:transparent;color:var(--txt2);font-size:13px;cursor:pointer;font-weight:500}
+.tab.active{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.dual-header{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.dual-header div{text-align:center;font-size:11px;font-weight:600;color:var(--txt3);padding:4px;background:var(--bg2);border-radius:var(--radius) var(--radius) 0 0}
+.dual-header .changed{color:var(--blue);background:#eff6ff}
+.kpi-dual{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.kpi-half{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kpi{background:var(--bg2);border-radius:var(--radius);padding:12px 14px}
+.kpi .lbl{font-size:11px;color:var(--txt2);margin-bottom:2px}
+.kpi .val{font-size:20px;font-weight:600;line-height:1.2}
+.kpi .delta{font-size:10px;color:var(--txt3);margin-top:2px}
+.section-title{font-size:12px;font-weight:600;color:var(--txt2);text-transform:uppercase;letter-spacing:0.05em;margin:20px 0 8px}
+.panel{background:var(--bg);border:1px solid var(--brd);border-radius:var(--radius);padding:14px;margin-bottom:8px}
+.slider-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.slider-row label{font-size:12px;color:var(--txt2);min-width:110px}
+.slider-row input[type=range]{flex:1;min-width:100px;accent-color:var(--blue)}
+.slider-row .out{font-size:12px;font-weight:600;min-width:70px;text-align:left}
+.cat-card{border:1px solid var(--brd);border-radius:var(--radius);padding:10px 12px;margin-bottom:6px;background:var(--bg)}
+.cat-card.changed{border-color:var(--blue);background:#fafbff}
+.cat-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:4px}
+.cat-name{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.cat-name .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.cat-savings{font-size:11px;color:var(--txt2);display:flex;gap:8px;flex-wrap:wrap}
+.pills{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.pill{font-size:10px;padding:2px 8px;border-radius:var(--radius);border:1px solid var(--brd);background:var(--bg2);color:var(--txt2);display:inline-flex;align-items:center;gap:3px}
+.pill.scenario{background:#eff6ff;border-color:#93c5fd;color:var(--blue)}
+.pill b{font-weight:600}
+.cat-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:500px){.cat-controls{grid-template-columns:1fr}}
+.ctrl-row{display:flex;align-items:center;gap:4px}
+.ctrl-row span.lbl{font-size:11px;color:var(--txt2);min-width:65px}
+.wbtn{width:28px;height:28px;border-radius:var(--radius);font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--brd);background:transparent;color:var(--txt)}
+.wbtn.active{color:#fff}
+.bar-section{display:flex;flex-direction:column;gap:6px}
+.bar-row{display:grid;grid-template-columns:120px 1fr 80px;gap:8px;align-items:center}
+@media(max-width:500px){.bar-row{grid-template-columns:100px 1fr 70px}}
+.bar-row .name{font-size:15px;font-weight:500;text-align:right}
+.bar-track{height:10px;background:var(--bg2);border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width 0.3s}
+.bar-row .val{font-size:14px;font-weight:600}
+.timeline-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:5px}
+@media(max-width:500px){.timeline-grid{grid-template-columns:repeat(5,1fr)}}
+.tl-cell{background:var(--bg2);border-radius:var(--radius);padding:10px 4px;text-align:center}
+.tl-cell .yr{font-size:13px;color:var(--txt3);margin-bottom:3px}
+.tl-cell .v{font-size:14px;font-weight:600}
+.tbl-wrap{border:1px solid var(--brd);border-radius:var(--radius);overflow:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:11px;min-width:400px}
+th{background:var(--bg2);color:var(--txt2);font-weight:600;padding:8px 6px;text-align:right;position:sticky;top:0}
+td{padding:6px;border-bottom:1px solid var(--brd);text-align:right}
+tr:last-child td{border-bottom:none}
+.row-total{background:var(--bg2);font-weight:600}
+.footer{margin-top:20px;padding:10px;background:var(--bg2);border-radius:var(--radius);font-size:10px;color:var(--txt3);text-align:center}
+.reset-btn{font-size:11px;color:var(--red);background:none;border:none;cursor:pointer;text-decoration:underline;margin-top:4px}
+.note{font-size:13px;color:var(--txt3);margin-bottom:8px}
+@media(max-width:600px){
+  body{padding:6px}
+  h1{font-size:16px}
+  .kpi-dual{grid-template-columns:1fr}
+  .kpi-half{grid-template-columns:1fr 1fr;gap:4px}
+  .kpi{padding:10px 12px}
+  .kpi .val{font-size:17px}
+  .kpi .lbl{font-size:10px}
+  .kpi .delta{font-size:9px}
+  .dual-header{grid-template-columns:1fr}
+  .dual-header div:first-child{display:none}
+  .section-title{font-size:11px;margin:14px 0 6px}
+  .panel{padding:10px}
+  .slider-row{flex-wrap:wrap;gap:4px;margin-bottom:10px}
+  .slider-row label{min-width:100%;font-size:11px}
+  .slider-row input[type=range]{min-width:0;flex:1}
+  .slider-row .out{min-width:60px;font-size:11px}
+  .cat-card{padding:8px 10px}
+  .cat-header{flex-direction:column;align-items:flex-start;gap:2px}
+  .cat-name{font-size:12px}
+  .cat-savings{font-size:10px}
+  .pills{gap:3px}
+  .pill{font-size:9px;padding:2px 6px}
+  .cat-controls{grid-template-columns:1fr;gap:6px}
+  .ctrl-row span.lbl{min-width:55px;font-size:10px}
+  .wbtn{width:32px;height:32px;font-size:13px}
+  .bar-row{grid-template-columns:90px 1fr 65px;gap:4px}
+  .bar-row .name{font-size:13px}
+  .bar-row .val{font-size:13px}
+  .timeline-grid{grid-template-columns:repeat(5,1fr);gap:3px}
+  .tl-cell{padding:8px 3px}
+  .tl-cell .yr{font-size:12px}
+  .tl-cell .v{font-size:12px}
+  table{font-size:10px}
+  th,td{padding:5px 4px}
+  .tabs{gap:4px}
+  .tab{padding:5px 10px;font-size:12px}
+  .footer{font-size:9px;padding:8px}
+}
+</style>
+</head>
+<body>
+
+<h1>ניתוח כדאיות השקעה — קו ייצור חדש</h1>
+<div class="sub">איתנס מאפים | 03/2025–02/2026 | 27 פריטים · 7 סיווגים</div>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="dual-header">
+  <div>מצב בסיס (מקורי)</div>
+  <div id="scn-header">תרחיש</div>
+</div>
+
+<div class="kpi-dual">
+  <div class="kpi-half" id="kpi-base"></div>
+  <div class="kpi-half" id="kpi-scn"></div>
+</div>
+
+<div class="section-title">ניתוח רגישות — פרמטרים גלובליים</div>
+<div class="panel" id="global-panel"></div>
+
+<div class="section-title">רגישות לפי סיווג — עובדים ותפוקה</div>
+<div id="cat-cards"></div>
+
+<div id="tab-content"></div>
+
+<div class="footer">נתוני בסיס: תעריף ₪60/שעה · משמרת 8.5 שעות · השקעה ₪800,000 · תקופה 03/2025–02/2026 · מקור: דוח עדרן</div>
+
+<script>
+const RATE=60,HOURS=8.5,INV=800000;
+const ITEMS=[
+{id:"40101",n:"בורקס תפו\"א",c:1,cn:"תפו\"א",pq:11096.5,oc:500,ow:4,nc:675,nw:3},
+{id:"40022",n:"רול חלבה",c:2,cn:"רולים/פטריות/פלמה",pq:2559.2,oc:250,ow:5,nc:400,nw:3},
+{id:"40023",n:"רול וניל",c:2,cn:"רולים/פטריות/פלמה",pq:1863.7,oc:250,ow:5,nc:400,nw:3},
+{id:"40140",n:"פילס פיטריות",c:2,cn:"רולים/פטריות/פלמה",pq:3273,oc:250,ow:5,nc:400,nw:3},
+{id:"40166",n:"פלמה שוקולד",c:2,cn:"רולים/פטריות/פלמה",pq:619.3,oc:250,ow:5,nc:400,nw:3},
+{id:"40004",n:"דניש שוקוצ'יפס",c:3,cn:"דניש",pq:2220.5,oc:300,ow:5,nc:450,nw:3},
+{id:"40005",n:"דניש קינמון",c:3,cn:"דניש",pq:2616.9,oc:300,ow:5,nc:450,nw:3},
+{id:"40010",n:"תפוחיות",c:4,cn:"אצבעות/ריבועים",pq:1056.5,oc:500,ow:4,nc:650,nw:3},
+{id:"40011",n:"אוכמניות",c:4,cn:"אצבעות/ריבועים",pq:815,oc:500,ow:4,nc:650,nw:3},
+{id:"40012",n:"ריבועי פרג",c:4,cn:"אצבעות/ריבועים",pq:865.3,oc:500,ow:4,nc:650,nw:3},
+{id:"40020",n:"אצבעות תפוחים",c:4,cn:"אצבעות/ריבועים",pq:1099.2,oc:500,ow:4,nc:650,nw:3},
+{id:"40021",n:"אצבעות וניל",c:4,cn:"אצבעות/ריבועים",pq:2060,oc:500,ow:4,nc:650,nw:3},
+{id:"40040",n:"ריבועי לוטוס",c:4,cn:"אצבעות/ריבועים",pq:345.7,oc:500,ow:4,nc:650,nw:3},
+{id:"40040.5",n:"ריבועי לוטוס/בייגל",c:4,cn:"אצבעות/ריבועים",pq:100,oc:500,ow:4,nc:650,nw:3},
+{id:"40041",n:"ריבועי פסק זמן",c:4,cn:"אצבעות/ריבועים",pq:415.1,oc:500,ow:4,nc:650,nw:3},
+{id:"40041.5",n:"ריבועי פסק זמן/בייגל",c:4,cn:"אצבעות/ריבועים",pq:100,oc:500,ow:4,nc:650,nw:3},
+{id:"40042",n:"ריבועי בייגלה מלוח",c:4,cn:"אצבעות/ריבועים",pq:89,oc:500,ow:4,nc:650,nw:3},
+{id:"40252",n:"עוגת שמרים חלבה שוקולד",c:5,cn:"קראנץ",pq:278,oc:400,ow:5,nc:600,nw:3},
+{id:"40254",n:"קראנץ שוקולד/פרווה",c:5,cn:"קראנץ",pq:1776.5,oc:400,ow:5,nc:600,nw:3},
+{id:"40254.5",n:"קראנץ שוקולד פרווה/בייגל",c:5,cn:"קראנץ",pq:50,oc:400,ow:5,nc:600,nw:3},
+{id:"40255",n:"קראנץ קינמון/פרווה",c:5,cn:"קראנץ",pq:515,oc:400,ow:5,nc:600,nw:3},
+{id:"40007",n:"רוגלך ירושלמי",c:6,cn:"רוגלך ירושלמי",pq:2182.5,oc:250,ow:5,nc:400,nw:3},
+{id:"40009",n:"רוגלך ירושלמי חלבה",c:6,cn:"רוגלך ירושלמי",pq:874.5,oc:250,ow:5,nc:400,nw:3},
+{id:"40251",n:"עוגת שמרים שוקולד/פרווה",c:7,cn:"רולדה",pq:759.1,oc:350,ow:5,nc:600,nw:3},
+{id:"40251.5",n:"עוגת שמרים שוקולד/בייגל",c:7,cn:"רולדה",pq:50,oc:350,ow:5,nc:600,nw:3},
+{id:"40253",n:"עוגת שמרים פרג/פרווה",c:7,cn:"רולדה",pq:224.5,oc:350,ow:5,nc:600,nw:3},
+{id:"40259",n:"עוגת שמרים צמה שוקולד",c:7,cn:"רולדה",pq:40,oc:350,ow:5,nc:600,nw:3}
+];
+const CATS=[
+{id:1,n:"תפו\"א",col:"#2563eb"},
+{id:2,n:"רולים/פטריות/פלמה",col:"#0d9488"},
+{id:3,n:"דניש",col:"#d97706"},
+{id:4,n:"אצבעות/ריבועים",col:"#7c3aed"},
+{id:5,n:"קראנץ",col:"#dc2626"},
+{id:6,n:"רוגלך ירושלמי",col:"#059669"},
+{id:7,n:"רולדה",col:"#c026d3"}
+];
+
+let S={inv:INV,rate:RATE,hours:HOURS,overrides:{},tab:"summary"};
+
+const fmt=n=>"₪"+Math.round(n).toLocaleString("he-IL");
+
+function calc(rate,hours,inv,overrides){
+  const items=ITEMS.map(it=>{
+    const osc=it.ow*hours*rate, osh=it.pq/it.oc, occ=osh*osc;
+    const sw=overrides[it.c]?.w??it.nw, sc=overrides[it.c]?.c??it.nc;
+    const nsc=sw*hours*rate, nsh=it.pq/sc, ncc=nsh*nsc;
+    return{...it,osh,occ,nsh,ncc,sw,sc,sav:occ-ncc,sp:occ>0?(occ-ncc)/occ:0};
+  });
+  const cats={};
+  items.forEach(it=>{
+    if(!cats[it.c])cats[it.c]={c:it.c,cn:it.cn,occ:0,ncc:0,osh:0,nsh:0,items:[]};
+    cats[it.c].occ+=it.occ;cats[it.c].ncc+=it.ncc;
+    cats[it.c].osh+=it.osh;cats[it.c].nsh+=it.nsh;
+    cats[it.c].items.push(it);
+  });
+  const ca=Object.values(cats).map(g=>({...g,sav:g.occ-g.ncc,sp:g.occ>0?(g.occ-g.ncc)/g.occ:0})).sort((a,b)=>a.c-b.c);
+  const tOld=ca.reduce((s,c)=>s+c.occ,0),tNew=ca.reduce((s,c)=>s+c.ncc,0),sav=tOld-tNew;
+  return{items,cats:ca,tOld,tNew,sav,pb:sav>0?inv/sav:Infinity,roi:sav>0?(sav/inv)*100:0};
+}
+
+const base=calc(RATE,HOURS,INV,{});
+
+function render(){
+  const sc=calc(S.rate,S.hours,S.inv,S.overrides);
+  const changed=S.rate!==RATE||S.hours!==HOURS||S.inv!==INV||Object.keys(S.overrides).length>0;
+
+  document.getElementById("scn-header").textContent="תרחיש"+(changed?" ⟵ שונה":"");
+  document.getElementById("scn-header").className=changed?"changed":"";
+
+  const kpiB=document.getElementById("kpi-base");
+  kpiB.innerHTML=kpi("השקעה",fmt(INV))+kpi("חסכון שנתי",fmt(base.sav),"--green")+kpi("תקופת החזר",base.pb.toFixed(2)+" שנים","--amber")+kpi("ROI שנתי",base.roi.toFixed(1)+"%","--blue");
+
+  const kpiS=document.getElementById("kpi-scn");
+  kpiS.innerHTML=kpi("השקעה",fmt(S.inv),S.inv!==INV?"--blue":"")+
+    kpi("חסכון שנתי",fmt(sc.sav),"--green",changed?"דלתא: "+fmt(sc.sav-base.sav):"")+
+    kpi("תקופת החזר",sc.pb===Infinity?"∞":sc.pb.toFixed(2)+" שנים","--amber",changed?"דלתא: "+(sc.pb-base.pb).toFixed(2)+" שנים":"")+
+    kpi("ROI שנתי",sc.roi.toFixed(1)+"%","--blue",changed?"דלתא: "+(sc.roi-base.roi).toFixed(1)+"%":"");
+
+  const gp=document.getElementById("global-panel");
+  gp.innerHTML=slider("סכום השקעה (₪)",50000,2000000,10000,S.inv,v=>{S.inv=v;render()},fmt)+
+    slider("תעריף שעתי (₪)",30,150,5,S.rate,v=>{S.rate=v;render()},v=>"₪"+v+"/שעה")+
+    slider("שעות למשמרת",4,12,0.5,S.hours,v=>{S.hours=v;render()},v=>v+" שע'")+
+    (changed?'<button class="reset-btn" id="reset-all">אפס הכל לבסיס</button>':"");
+  if(changed)document.getElementById("reset-all").onclick=()=>{S.inv=INV;S.rate=RATE;S.hours=HOURS;S.overrides={};render()};
+
+  const cc=document.getElementById("cat-cards");
+  cc.innerHTML=CATS.map(cat=>{
+    const bi=ITEMS.find(i=>i.c===cat.id);
+    const ow=S.overrides[cat.id]?.w??bi.nw;
+    const oc=S.overrides[cat.id]?.c??bi.nc;
+    const ic=S.overrides[cat.id]?.w!=null||S.overrides[cat.id]?.c!=null;
+    const bCat=base.cats.find(c=>c.c===cat.id);
+    const sCat=sc.cats.find(c=>c.c===cat.id);
+    return`<div class="cat-card${ic?" changed":""}">
+      <div class="cat-header">
+        <div class="cat-name"><span class="dot" style="background:${cat.col}"></span>${cat.n}</div>
+        <div class="cat-savings"><span>בסיס: <b style="color:var(--green)">${fmt(bCat.sav)}</b></span>${ic?`<span>תרחיש: <b style="color:var(--blue)">${fmt(sCat.sav)}</b></span>`:""}</div>
+      </div>
+      <div class="pills">
+        <span class="pill"><b>קיים:</b> ${bi.ow} עובדים · ${bi.oc} קרטון/משמרת</span>
+        <span class="pill"><b>בסיס חדש:</b> ${bi.nw} עובדים · ${bi.nc} קרטון/משמרת</span>
+        ${ic?`<span class="pill scenario"><b>תרחיש:</b> ${ow} עובדים · ${oc} קרטון/משמרת</span>`:""}
+      </div>
+      <div class="cat-controls">
+        <div class="ctrl-row">
+          <span class="lbl">עובדים</span>
+          ${[2,3,4,5].map(n=>`<button class="wbtn${ow===n?" active":""}" style="${ow===n?"background:"+cat.col+";border-color:"+cat.col:""}" data-cat="${cat.id}" data-w="${n}">${n}</button>`).join("")}
+        </div>
+        <div class="ctrl-row">
+          <span class="lbl">תפוקה</span>
+          <input type="range" min="${Math.round(bi.nc*0.3)}" max="${Math.round(bi.nc*2.5)}" step="25" value="${oc}" data-cat="${cat.id}" data-field="cap" style="flex:1;accent-color:${cat.col}">
+          <span style="font-size:12px;font-weight:600;min-width:30px">${oc}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+
+  cc.querySelectorAll(".wbtn").forEach(b=>b.onclick=function(){
+    const cid=+this.dataset.cat,w=+this.dataset.w;
+    const bi=ITEMS.find(i=>i.c===cid);
+    if(!S.overrides[cid])S.overrides[cid]={};
+    S.overrides[cid].w=w===bi.nw?undefined:w;
+    if(!S.overrides[cid].w&&!S.overrides[cid].c)delete S.overrides[cid];
+    render();
+  });
+  cc.querySelectorAll("input[data-field=cap]").forEach(inp=>inp.oninput=function(){
+    const cid=+this.dataset.cat,v=+this.value;
+    const bi=ITEMS.find(i=>i.c===cid);
+    if(!S.overrides[cid])S.overrides[cid]={};
+    S.overrides[cid].c=v===bi.nc?undefined:v;
+    if(!S.overrides[cid].w&&!S.overrides[cid].c)delete S.overrides[cid];
+    render();
+  });
+
+  const tc=document.getElementById("tab-content");
+  if(S.tab==="summary"){
+    const mx=Math.max(...sc.cats.map(c=>Math.abs(c.sav)),1);
+    tc.innerHTML=`<div class="section-title">חסכון לפי סיווג</div><div class="bar-section">${
+      sc.cats.map(s=>{
+        const b=base.cats.find(c=>c.c===s.c);
+        const ci=CATS.find(c=>c.id===s.c);
+        return`<div class="bar-row"><div class="name">${s.cn}</div><div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px"><span style="font-size:13px;color:var(--txt3);min-width:36px">בסיס</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(b.sav/mx*100)}%;background:${ci.col}88"></div></div></div>
+          <div style="display:flex;align-items:center;gap:6px"><span style="font-size:13px;color:var(--blue);min-width:36px">תרחיש</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(s.sav/mx*100)}%;background:${ci.col}"></div></div></div>
+        </div><div class="val"><div style="color:var(--txt2)">${fmt(b.sav)}</div><div style="color:var(--blue)">${fmt(s.sav)}</div></div></div>`;
+      }).join("")
+    }</div>
+    <div class="section-title">ציר זמן — החזר השקעה (חסכון מצטבר נטו)</div>
+    <div class="note">הנוסחה: (חסכון שנתי × שנים) − השקעה. שלילי = טרם הוחזר, חיובי = רווח נקי.</div>
+    <div class="timeline-grid">${
+      Array.from({length:10},(_,i)=>{
+        const bN=base.sav*i-INV, sN=sc.sav*i-S.inv;
+        return`<div class="tl-cell"><div class="yr">שנה ${i}</div><div class="v" style="color:${bN>=0?"var(--green)":"var(--amber)"}">ב: ${fmt(bN)}</div>${changed?`<div class="v" style="color:${sN>=0?"var(--green)":"var(--red)"}">ת: ${fmt(sN)}</div>`:""}</div>`;
+      }).join("")
+    }</div>
+    <div style="margin-top:8px;font-size:14px;color:var(--txt2);display:flex;gap:12px;flex-wrap:wrap">
+      <span>בסיס: החזר ב-${base.pb.toFixed(1)} שנים</span>
+      ${changed?`<span style="color:var(--blue)">תרחיש: החזר ב-${sc.pb===Infinity?"∞":sc.pb.toFixed(1)} שנים</span>`:""}
+    </div>`;
+  } else if(S.tab==="categories"){
+    tc.innerHTML=`<div class="section-title">טבלת סיווגים</div><div class="tbl-wrap"><table><thead><tr>
+      <th>סיווג</th><th>עלות קיים</th><th>חדש (בסיס)</th><th style="color:var(--green)">חסכון בסיס</th>
+      ${changed?'<th style="color:var(--blue)">חדש (תרחיש)</th><th style="color:var(--blue)">חסכון תרחיש</th><th style="color:var(--blue)">דלתא</th>':""}
+    </tr></thead><tbody>${
+      sc.cats.map(s=>{
+        const b=base.cats.find(c=>c.c===s.c);const ci=CATS.find(c=>c.id===s.c);const d=s.sav-b.sav;
+        return`<tr><td style="font-weight:600"><span class="dot" style="background:${ci.col};width:8px;height:8px;border-radius:2px;display:inline-block;margin-left:4px;vertical-align:middle"></span>${s.cn}</td>
+        <td>${fmt(b.occ)}</td><td>${fmt(b.ncc)}</td><td style="color:var(--green);font-weight:600">${fmt(b.sav)}</td>
+        ${changed?`<td style="color:var(--blue)">${fmt(s.ncc)}</td><td style="color:var(--blue);font-weight:600">${fmt(s.sav)}</td><td style="color:${d>=0?"var(--green)":"var(--red)"};font-weight:600">${d>=0?"+":""}${fmt(d)}</td>`:""}
+        </tr>`;
+      }).join("")
+    }<tr class="row-total"><td>סה"כ</td><td>${fmt(base.tOld)}</td><td>${fmt(base.tNew)}</td><td style="color:var(--green)">${fmt(base.sav)}</td>
+    ${changed?`<td style="color:var(--blue)">${fmt(sc.tNew)}</td><td style="color:var(--blue)">${fmt(sc.sav)}</td><td style="color:${sc.sav-base.sav>=0?"var(--green)":"var(--red)"}">${sc.sav-base.sav>=0?"+":""}${fmt(sc.sav-base.sav)}</td>`:""}</tr></tbody></table></div>`;
+  } else {
+    tc.innerHTML=`<div class="section-title">פירוט 27 מוצרים</div>`+CATS.map(cat=>{
+      const ci=sc.items.filter(i=>i.c===cat.id);
+      const bi=base.items.filter(i=>i.c===cat.id);
+      return`<div style="margin-bottom:10px"><div style="display:flex;align-items:center;gap:4px;margin-bottom:4px"><span class="dot" style="background:${cat.col};width:8px;height:8px;border-radius:2px;display:inline-block"></span><span style="font-size:12px;font-weight:600">${cat.n}</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>מוצר</th><th>כמות/שנה</th><th>עלות קיים</th><th style="color:var(--green)">חסכון בסיס</th>${changed?'<th style="color:var(--blue)">חסכון תרחיש</th>':""}</tr></thead><tbody>${
+        ci.map(it=>{
+          const b=bi.find(x=>x.id===it.id);
+          return`<tr><td>${it.n}</td><td>${Math.round(it.pq).toLocaleString()}</td><td>${fmt(it.occ)}</td><td style="color:var(--green);font-weight:600">${fmt(b.sav)}</td>${changed?`<td style="color:var(--blue);font-weight:600">${fmt(it.sav)}</td>`:""}</tr>`;
+        }).join("")
+      }</tbody></table></div></div>`;
+    }).join("");
+  }
+
+  renderTabs();
+}
+
+function kpi(label,value,accent,delta){
+  return`<div class="kpi"><div class="lbl">${label}</div><div class="val" style="${accent?"color:var("+accent+")":""}">${value}</div>${delta?`<div class="delta">${delta}</div>`:""}</div>`;
+}
+
+function slider(label,min,max,step,value,onChange,format){
+  const id="sl_"+label.replace(/\s/g,"_");
+  setTimeout(()=>{
+    const el=document.getElementById(id);
+    if(el)el.oninput=function(){onChange(parseFloat(this.value));};
+  },0);
+  return`<div class="slider-row"><label>${label}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${value}"><span class="out">${format(value)}</span></div>`;
+}
+
+function renderTabs(){
+  const tabs=document.getElementById("tabs");
+  tabs.innerHTML=["summary","categories","items"].map(t=>`<button class="tab${S.tab===t?" active":""}" data-tab="${t}">${{summary:"סיכום",categories:"סיווגים",items:"פריטים"}[t]}</button>`).join("");
+  tabs.querySelectorAll(".tab").forEach(b=>b.onclick=function(){S.tab=this.dataset.tab;render();});
+}
+
+render();
+</script>
+</body>
+</html>
